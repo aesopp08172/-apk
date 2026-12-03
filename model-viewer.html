@@ -37,9 +37,11 @@ output {min-width:48px;text-align:center;font-size:12px;color:#d5d4c9;font-varia
 <div class="caption"><p id="family"></p><h2 id="name"></h2></div>
 <canvas tabindex="0" aria-label="旋轉模型，方向鍵控制角度，加減鍵縮放"></canvas>
 <div class="controls">
-<button type="button" id="minus" aria-label="縮細">−</button><output id="level" aria-label="縮放比例">100%</output><button type="button" id="plus" aria-label="放大">＋</button><button type="button" id="reset">重設</button>
+<button type="button" id="faceView" hidden>面部</button><button type="button" id="minus" aria-label="縮細">−</button><output id="level" aria-label="縮放比例">100%</output><button type="button" id="plus" aria-label="放大">＋</button><button type="button" id="reset">重設</button>
 </div>
 </section></main>
 <script src="models.js"></script>
+<script src="model-surface.js"></script>
+<script src="model-lighting.js"></script>
 <script src="model-viewer.js"></script>
 </body></html>

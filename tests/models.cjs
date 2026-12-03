@@ -61,11 +61,31 @@ function verifyAttachment(character, parentName, itemName, itemFile) {
 
 const fiona = asset("fiona");
 const chieftain = asset("gnoll-chieftain");
-for (const [file, source] of [[fiona, meshes.fiona], [chieftain, meshes.chieftain]]) {
+const reference = asset("fiona-reference");
+for (const [file, source] of [[fiona, meshes.fiona], [chieftain, meshes.chieftain], [reference, meshes.fionaReference]]) {
     assert.equal(triangleCount(file), source.reduce((sum, joint) => sum + joint.faces.length, 0));
 }
 verifyAttachment(fiona, "Right arm", "Crimson Blade Longsword", "crimson-blade-longsword");
 verifyAttachment(fiona, "Left arm", "Wooden Shield", "wooden-shield");
 verifyAttachment(fiona, "Torso", "Crimson Blade Tunic", "crimson-blade-tunic");
 verifyAttachment(chieftain, "Right arm", "Gnoll Chieftain Hammer", "chieftain-hammer");
-console.log("PASS: All six GLBs match the runtime topology and the equipped and standalone gear agree.");
+verifyAttachment(reference, "Right arm", "Reference Longsword", "reference-sword");
+verifyAttachment(reference, "Left arm", "Eagle Shield", "eagle-shield");
+verifyAttachment(reference, "Torso", "Ivory and Silver Outfit", "reference-outfit");
+const head = nodeNamed(reference, "Head");
+let smoothCorner = false;
+for (const primitive of reference.gltf.meshes[head.mesh].primitives) {
+    const normals = attributeBytes(reference, primitive.attributes.NORMAL);
+    for (let offset = 0; offset < normals.length; offset += 36) {
+        const length = Math.hypot(...[0, 4, 8].map(i => normals.readFloatLE(offset + i)));
+        assert.ok(Math.abs(length - 1) < 0.00001);
+        if (!normals.subarray(offset, offset + 12).equals(normals.subarray(offset + 12, offset + 24))) smoothCorner = true;
+    }
+}
+assert.ok(smoothCorner, "Reference face has smooth vertex normals");
+for (const [group, min, max] of [["Ivory satin", 0, .01], ["Rim and eagle gilding", .7, 1], ["Polished steel", .8, 1]]) {
+    const materials = reference.gltf.materials.filter(m => m.name.startsWith(group));
+    assert.ok(materials.length, group + " materials present");
+    for (const m of materials) assert.ok(m.pbrMetallicRoughness.metallicFactor >= min && m.pbrMetallicRoughness.metallicFactor <= max);
+}
+console.log("PASS: Ten GLBs match the gameplay meshes and gear attachments; reference surfaces and smooth face normals verified.");

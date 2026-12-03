@@ -1,8 +1,24 @@
 # Vindictus Pocket · 瑪英掌機單機重建
 
-第一個可玩戰役係北方廢墟「決戰」嘅頭目戰。玩家操控菲歐娜，用傭兵長劍同木盾迎戰赤怒酋長。專案以 Retroid Pocket 6 嘅橫向畫面同實體手掣為目標。模型網格、裝備、角色動作、場景圖形同音效全部由程式生成。專案屬非官方研究試作。
+第一個可玩戰役係北方廢墟「決戰」嘅頭目戰。玩家操控菲歐娜，以劍盾迎戰赤怒酋長。專案以 Retroid Pocket 6 嘅橫向畫面同實體手掣為目標。模型網格、裝備、角色動作、場景圖形同音效全部由程式生成。專案屬非官方研究試作。
 
-## v0.2 · 3D 模型
+## v0.3 ·「不變的羈絆」菲歐娜
+
+依照台服 2021 年「不變的羈絆」宣傳圖重建同一個造型。兩幅圖用相近嘅正面角度同裁切，方便對照面部、肩甲、腰線、劍柄同鷹紋盾。[Nexon 活動頁](https://tw.nexon.com/mh/zh/211012kizuna/)
+
+| 官方參考 | 由 GLB 渲染 |
+| --- | --- |
+| <img src="https://nxtw.dn.nexoncdn.co.kr/mh/event/2021/1008_vtqezwik8y/page01/con01/fiona.png" width="330" alt="Nexon 台服活動原圖"> | <img src="docs/fiona-front.jpg" width="330" alt="程式重建模型正面"> |
+
+新造型連裝備有 14,109 個三角面。淺金短髮、藍眼、白頸巾、胸前黑色交叉繫帶、銀藍色束腰甲、白色裙襬同深藍金鷹盾都係立體網格。兩邊肩甲形狀不同，右手握住劍柄、劍尖向下。面貌係以單張圖近似重建；後腦、盾背、靴同埋被盾擋住嘅身體按可見輪廓推定。對比正面圖，現版髮束較粗，兩頰同腰部線條較直；呢幾處仍有調整空間。
+
+[下載完整菲歐娜 GLB](https://github.com/aesopp08172/-apk/raw/refs/tags/v0.3.0/assets/models/fiona-reference.glb) · [離線模型檢視器](https://github.com/aesopp08172/-apk/raw/refs/tags/v0.3.0/downloads/Model-Viewer.html) · [全套模型及生成源碼 ZIP](https://github.com/aesopp08172/-apk/raw/refs/tags/v0.3.0/downloads/Models.zip) · [另一角度同全身圖](docs/fiona-reference.jpg)
+
+檢視器預設展示活動造型。「面部」掣可以切換近鏡，拖動畫面可以檢查側面同背面。銀腰甲連裙、長劍同鷹盾另有獨立 GLB。[三件裝備及其他模型](assets/models/)
+
+用 `blender -b -t 4 --python-exit-code 1 --python tools/reference-preview.py` 可由已匯出嘅 GLB 重製上面嘅模型對照圖。遊戲同檢視器均可離線使用。
+
+## v0.2 · 傭兵造型同赤怒酋長
 
 ![菲歐娜、赤怒酋長同四件裝備嘅多角度模型圖](docs/model-sheet.jpg)
 

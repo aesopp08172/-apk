@@ -427,7 +427,7 @@ window.DuelAudio = (() => {
     model.face = (a, b, c, colour) => {
       const points = model.vertices;
       const normal = unit(cross(sub(points[b],points[a]),sub(points[c],points[a])));
-      model.faces.push({a,b,c,colour,normal});
+      if (normal[0] || normal[1] || normal[2]) model.faces.push({a,b,c,colour,normal});
     };
     return model;
   }
@@ -666,6 +666,138 @@ window.DuelAudio = (() => {
     return parts;
   }
 
+  function referenceOutfit() {
+    const cloth=joint("referenceOutfit",[0,0,0]);
+    cloth.poseName="body";
+    const satin=0xf2eee9, pearl=0xe1e4e2, silver=0xc8d1d4, braid=0x31343e;
+    const steel=[0x50647b,0x65798f,0x5b7087,0x76899b,0x586a81];
+    const count=40;
+    const circle=Array.from({length:count},(_,i)=>tau*i/count);
+
+    // Fitted sleeveless bodice underneath a corset that opens across the chest.
+    // Radii follow the reference rig from the hips to the scarf.
+    const bodyProfile=[
+      [32.2,-.28,5.25,7.15],[34,-.24,5.38,7.25],[37.5,-.15,4.78,6.48],
+      [40.5,-.02,3.87,5.53],[42.7,0,3.98,5.70],[45,.15,4.39,6.33],
+      [47.6,.24,5.15,7.12],[49.3,.19,5.01,7.12],[50.6,.10,4.55,6.68],
+      [52.15,-.02,3.30,5.74],[53.3,-.13,2.60,3.96],[54.3,-.18,2.24,2.82]
+    ];
+    function sectionAt(z){
+      const i=bodyProfile.findIndex(p=>p[0]>=z);
+      if(i===0) return bodyProfile[0].slice(1);
+      if(i===-1) return bodyProfile[bodyProfile.length-1].slice(1);
+      const a=bodyProfile[i-1], b=bodyProfile[i], t=(z-a[0])/(b[0]-a[0]);
+      return a.slice(1).map((v,j)=>v+t*(b[j+1]-v));
+    }
+    function onBody(angle,z,offset=0){
+      const [center,depth,width]=sectionAt(z);
+      return [center+(depth+offset)*Math.cos(angle),(width+offset)*Math.sin(angle),z];
+    }
+    function relief(points, width, colour) {
+      for(let j=1;j<points.length;j++) rod(cloth,points[j-1],points[j],width,width,colour,5);
+    }
+    // The skirt has separately folded outer gores, an inner lining and a pale, narrow sewn hem.
+    const hemAngle=a=>29.15+.55*Math.sin(a*3+.45)+.34*Math.cos(a);
+    function skirtRow(a,t,lining=false){
+      const pleat=(1+Math.cos(10*a+.42*t))*.5;
+      const fullness=t*t*(lining?.38:1.0);
+      const r=4.77+2.64*t+pleat*.96*fullness-(lining?.47:0);
+      const w=6.50+2.82*t+pleat*1.18*fullness-(lining?.54:0);
+      return [-.28+r*Math.cos(a),w*Math.sin(a),37.5+(hemAngle(a)-37.5)*t+(lining?.65*t:0)+pleat*.18*t];
+    }
+    const lace=[0xe7e8e5,0xf4f0eb,0xf9f5ef,0xe0e3e2];
+    const drape=(i,t,lining)=>skirtRow(circle[i],t,lining);
+    const hemNormal=a=>[Math.cos(a),Math.sin(a),-.16];
+    rings(cloth,[circle.map(a=>skirtRow(a,1,true)),circle.map(a=>skirtRow(a,.1,true))],0xd7d9d8);
+    for(let i=0;i<count;i++){
+      const n=(i+1)%count, out=hemNormal(circle[i]+Math.PI/count);
+      for(const [top,bottom] of [[0,.35],[.35,.68],[.68,.88],[.88,.96],[.96,1]]){
+        panel(cloth,[drape(i,top),drape(n,top),drape(n,bottom),drape(i,bottom)],out,
+          bottom===1?0xd7d9df:bottom>.90?[0xe1e2e5,0xe6e5e5,0xdddfe3,0xd9dce1][i%4]:lace[i%4]);
+      }
+    }
+
+    // From the side the plates sit over the hips. At the center front the hem makes a sharp V.
+    // Its upper edge rises over each side of the bust, leaving the pale insert visible under the lacing.
+    const frontAngle=a=>Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));
+    const lower=a=>36.75-3.05*Math.max(0,1-frontAngle(a)/1.03);
+    const upper=a=>{
+      const d=frontAngle(a);
+      if(d<.6) return 43.3+6.25*d/.6;
+      if(d<1.45) return 49.55-1.15*(d-.6)/.85;
+      return 48.40-3.55*(d-1.45)/(Math.PI-1.45);
+    };
+    // One continuous sheet across the breast and waist permits smooth normals
+    // without smoothing the separate stitching, eyelets or silver binding.
+    const plateAt=(a,t)=>onBody(a,lower(a)+(upper(a)-lower(a))*t,.31);
+    const blouseAt=(a,t)=>onBody(a,upper(a)+(54.3-upper(a))*t,.13);
+    for (const [surface, steps, colour] of [[plateAt, 18, steel[0]], [blouseAt, 10, satin]]) {
+      const layers=Array.from({length:steps+1},(_,i)=>circle.map(a=>surface(a,i/steps)));
+      rings(cloth,layers,colour,false);
+    }
+    for(let i=0;i<count;i++){
+      const a=circle[i], b=tau*(i+1)/count, normal=hemNormal((a+b)/2);
+      // Narrow folded silver binding follows the upper and lower points of the stays.
+      for(const [edge,inset] of [[lower,.32],[upper,-.29]]){
+        const strip=(q,z)=>onBody(q,edge(q)+z,.36);
+        panel(cloth,[strip(a,0),strip(b,0),strip(b,inset),strip(a,inset)],normal,silver);
+      }
+    }
+
+    // Black cord crossing the white V. Use separate eyelets and cord on the modeled surface.
+    const cordRows=[[-.055,43.9],[-.195,45.35],[-.355,46.90],[-.500,48.35]];
+    const eye=(side,j,off)=>onBody(side*Math.abs(cordRows[j][0]),cordRows[j][1],off);
+    for(const k of [-1,1]){
+      for(let j=0;j<cordRows.length;j++){
+        const anchor=eye(k,j,.41), face=unit([Math.cos(cordRows[j][0]),k*Math.abs(Math.sin(cordRows[j][0])),.25]);
+        rod(cloth,sub(anchor,mul(face,.02)),add(anchor,mul(face,.17)),.30,.25,0xcad1d1,8);
+        if(j===0) continue;
+        const prev=eye(-k,j-1,.55), next=eye(k,j,.55);
+        const knot=onBody(0,(prev[2]+next[2])*.5,.42+(k>0?.11:0));
+        relief([prev,knot,next],.125,braid);
+      }
+    }
+    // Raised mirrored scrolls are inset into the fitted blue panels.
+    for(const s of [-1,1]){
+      function stitch(points,width,colour){
+        relief(points.map(([a,z])=>onBody(s*a,z,.42)),width,colour);
+      }
+      stitch([[.055,34.90],[.25,36.35],[.56,37.16],[.80,38.35],[.80,39.24],[.60,39.63],[.48,39.14],[.56,38.61]],.115,0xe0e1da);
+      stitch([[.24,36.5],[.34,38.36],[.24,39.36],[.33,40.82],[.51,41.74],[.57,42.84]],.10,silver);
+      stitch([[.56,37.18],[.95,37.92],[1.10,39.28],[1.05,41.59],[.93,43.04],[.96,44.72],[1.05,45.42]],.095,0xa9bbc7);
+      stitch([[.65,48.82],[.78,48.07],[.85,46.66],[.73,45.69],[.58,45.52],[.53,46.06]],.115,silver);
+      // Underbust seam and paired volutes seen above the long central motif.
+      stitch([[.025,43.52],[.19,44.0],[.36,44.15],[.53,43.82],[.79,43.76],[1.05,44.14],[1.35,44.94]],.131,0xd3d5d6);
+      stitch([[.03,43.40],[.10,42.9],[.17,42.3],[.29,42.15],[.35,42.47],[.32,42.81],[.23,42.85]],.12,0xd8dbdb);
+      stitch([[.045,43.43],[.08,42.1],[.06,41.2],[.19,40.68],[.27,40.84]],.10,silver);
+      // White floral appliqué scallops overlap the pale and blue fields above the breast.
+      for (const a of [.51,.70,.89,1.08]) {
+        const q=(v,d)=>onBody(s*v,upper(v)+d,.46);
+        panel(cloth,[q(a-.10,-.06),q(a-.055,-.48),q(a+.022,-.73),q(a+.09,-.39),q(a+.10,-.035)],normalFor(s*a),pearl);
+        panel(cloth,[q(a+.075,-.20),q(a+.125,-.43),q(a+.16,-.68),q(a+.07,-.53)],normalFor(s*a),satin);
+      }
+    }
+
+    function normalFor(a){return [Math.cos(a),Math.sin(a),0];}
+
+    // Ivory cowl. Continuous irregular rings produce actual folds, including the inner neck opening.
+    const cowlBands=[
+      [51.6,3.86,5.61,.68,pearl],[52.15,4.55,6.22,.71,0xe7e7e2],
+      [52.58,4.74,6.19,.69,0xf3f1e9],[53.02,4.05,5.58,.55,0xdcdedc],
+      [53.34,4.28,5.76,.48,0xe8e9e3],[53.88,4.46,5.61,.45,0xf6f3eb],
+      [54.28,3.58,4.82,.34,0xd7dcd9],[54.68,3.72,4.85,.28,0xe4e7e3],
+      [55.28,3.66,4.61,.25,0xf3f1eb],[55.74,3.24,4.0,.18,0xf7f3ed],[55.63,2.30,2.79,.09,pearl]
+    ];
+    function cowlRow([z,r,w,drape]){
+      return circle.map(a=>[-.12+r*Math.cos(a),w*Math.sin(a),
+        z+drape*(.65*Math.sin(a+.7)+.66*Math.sin(2*a-.6)-1.13*Math.max(0,Math.cos(a)))]);
+    }
+    for(let j=1;j<cowlBands.length;j++){
+      rings(cloth,[cowlRow(cowlBands[j-1]),cowlRow(cowlBands[j])],cowlBands[j][4],false);
+    }
+    return cloth;
+  }
+
   function chieftain() {
     const c=colours, body=joint("body",[0,0,0]);
     const coat=0xa44037, shadowFur=0x752d28, maneRed=0xac372d, tips=0xd05440;
@@ -828,8 +960,422 @@ window.DuelAudio = (() => {
     return parts;
   }
 
-  const meshes={fiona:fiona(),chieftain:chieftain()};
-  const shadow={fiona:[12,5],chieftain:[21,9]};
+  // Both the gloved hands and the equipment are constructed around these points.
+  const referenceGrips={sword:[5.6,4.7,37.3],shield:[3.9,-7.4,36.2]};
+
+  function referenceShield() {
+    const mesh=joint("referenceShield",[0,-7.65,52.6]);
+    mesh.poseName="shield";
+    const grip=referenceGrips.shield, normal=unit([.43,-.90,.06]);
+    const lateral=unit([.90,.43,0]), vertical=unit(cross(normal,lateral));
+    const centre=add(add(grip,mul(normal,3.3)),[0,-1.65,1.55]);
+    // Tilt the long shield out at the shoulder. Its folded centreline gives
+    // both sides of the navy field a different highlight as the wearer turns.
+    const point=(d,u,v)=>add(centre,add(mul(normal,d+1.15-.14*Math.abs(u)),
+      add(add(mul(lateral,u),[0,.32*v,0]),mul(vertical,1.13*v-.10*u))));
+    const shape=[[0,-13.2],[3.1,-10.7],[5.9,-6.5],[7.8,-1.8],[8.4,4],
+      [8.2,8.55],[7.2,10.1],[4.7,10.5],[0,11.5],[-4.7,10.5],
+      [-7.2,10.1],[-8.2,8.55],[-8.4,4],[-7.8,-1.8],[-5.9,-6.5],[-3.1,-10.7]];
+    const rim=(d,r)=>shape.map(([u,v])=>point(d,r*u,r*v));
+    const band=(d0,r0,d1,r1,c)=>rings(mesh,[rim(d0,r0),rim(d1,r1)],c,false);
+    const brass=0xb8893b, gold=0xe2b65d, light=0xf4d68d, shadow=0x866029;
+    band(-.95,.94,-.73,1,brass);
+    band(-.73,1,-.28,1,0x795731);
+    band(-.28,1,-.06,1.012,light);
+    band(-.06,1.012,.37,.99,gold);
+    band(.37,.99,.57,.955,brass);
+    band(.57,.955,.30,.923,0x765b33);
+    band(.30,.923,.34,.91,light);
+
+    const front=rim(.27,.92), rear=rim(-.9,.94);
+    for(let i=0;i<shape.length;i++){
+      const j=(i+1)%shape.length;
+      panel(mesh,[point(.27,0,0),front[i],front[j]],normal,i<8?0x17264e:0x121d3f);
+      panel(mesh,[point(-.9,0,0),rear[j],rear[i]],mul(normal,-1),0x34404a);
+    }
+    // Individual raised and bevelled pieces describe the eagle in metal.
+    // Keeping the central chest as two facets preserves the fold in the field.
+    function applique(vertices,d,colour){
+      panel(mesh,vertices.map(([u,v])=>point(d,u,v)),normal,colour);
+    }
+    for (const sign of [-1,1]) {
+      const side=(coords,d,c)=>applique(coords.map(([u,v])=>[u*sign,v]),d,c);
+      side([[0,4.3],[1.34,3.7],[1.23,1.1],[.57,-1.0],[0,-1.9]],.49,gold);
+      side([[.55,3.1],[1.95,5.45],[3.82,5.96],[5.55,5.40],[4.75,4.55],[2.52,3.84],[1.04,2.25]],.53,brass);
+      side([[.32,3.75],[2.0,5.24],[4.75,5.62],[5.48,4.84],
+        [5.73,2.67],[4.91,2.06],[4.16,1.28],[3.22,.64],[2.48,.24],[1.64,.55],[.83,1.41]],.54,gold);
+      // Long outer flight feathers fan down from each shoulder. A short
+      // bevel along the leading edge leaves navy visible between their tips.
+      const feathers=[[4.8,5.5,7.18,1.1],[4.28,5.05,6.65,-.55],
+        [3.65,4.70,5.76,-2.22],[3.0,4.34,4.63,-3.45],[2.3,3.85,3.48,-3.72]];
+      for(const [u,v,x,z] of feathers){
+        const dx=x-u,dz=z-v,mag=Math.hypot(dx,dz),w=.70;
+        const nx=-dz*w/mag,nz=dx*w/mag;
+        side([[u-nx,v-nz],[u+nx,v+nz],[x+nx*.44,z+nz*.44],
+          [x,z-.15],[x-nx*.61,z-nz*.61]],.56,gold);
+        side([[u-nx,v-nz],[u,v],[x,z-.15],[x-nx*.61,z-nz*.61]],.58,light);
+      }
+      side([[.95,3.02],[2.63,5.2],[4.05,5.68],[5.41,5.33],[3.83,4.95],[2.34,4.35]],.61,light);
+      side([[.58,-.20],[1.21,-1.75],[1.86,-2.42],[1.66,-2.62],[.70,-2.04]],.55,brass);
+      side([[6.45,9.16],[7.58,8.72],[7.57,6.96],[7.19,7.98],[5.85,8.57]],.58,gold);
+      side([[0,-10.2],[1.95,-9.10],[1.32,-10.54],[0,-11.91]],.57,brass);
+    }
+    // Five rounded tail feathers and a hooked beak establish the silhouette
+    // at handheld resolution without a texture or transparent plane.
+    for(let i=-2;i<=2;i++){
+      const x=.26+i*.91, z=-6.0+.34*Math.abs(i);
+      applique([[.08+i*.23,-1.01],[.53+i*.23,-.99],[x+.29,z+.16],
+        [x+.14,z-.04],[x-.24,z+.07]],.62,i%2?gold:light);
+    }
+    applique([[-.88,2.76],[-1.22,4.15],[-1.83,4.61],[-1.38,5.29],
+      [-.38,5.50],[.48,4.71],[.71,3.67]],.66,light);
+    applique([[-1.2,5.09],[-1.83,4.97],[-2.66,4.48],[-2.58,3.89],
+      [-2.15,4.28],[-1.36,4.39]],.67,brass);
+    applique([[-1.32,4.91],[-.95,5.02],[-1.12,4.77]],.70,0x644522);
+    for(const v of [-3.35,3.75]){
+      rod(mesh,point(-1.15,-2.2,v),point(-1.15,2.1,v),.47,.47,brass,6);
+      rod(mesh,grip,point(-1.13,0,v),.70,.59,0x614635,7);
+    }
+    return mesh;
+  }
+
+  function referenceSword() {
+    const mesh=joint("referenceSword",[0,7.65,52.6]);
+    mesh.poseName="weapon";
+    const grip=referenceGrips.sword, axis=unit([.25,.12,-1]);
+    const width=unit(cross(axis,[1,.18,0])), depth=unit(cross(axis,width));
+    const point=(l,w=0,h=0)=>add(grip,add(mul(axis,l),add(mul(width,w),mul(depth,h))));
+    const ring=(l,w,h)=>Array.from({length:16},(_,i)=>{
+      const a=tau*i/16;return point(l,w*Math.cos(a),h*Math.sin(a));
+    });
+    const gold=0xe2b858, oldGold=0xa67734, bright=0xf4d685;
+    rod(mesh,point(-3.5),point(-2.0),.44,.88,oldGold,10);
+    rod(mesh,point(-2.0),point(7.62),.79,.91,0x392e30,10);
+    for(let i=0;i<8;i++) {
+      const a=i*tau/8;
+      rod(mesh,point(-1.4,.74*Math.cos(a),.74*Math.sin(a)),
+        point(6.8,.85*Math.cos(a-.30),.85*Math.sin(a-.30)),.105,.10,0x6b5543,4);
+    }
+    for(const l of [-2.,6.64]) rod(mesh,point(l),point(l+.36),.95,.98,gold,10);
+    // A dished oval guard flares toward the hand. Model both surfaces and a
+    // rolled lip, then wrap the lower ferrule around the base of the blade.
+    rings(mesh,[ring(7.45,1.05,.79),ring(6.64,2.4,1.77),ring(5.81,3.75,2.74)],oldGold,false);
+    rings(mesh,[ring(5.81,3.75,2.74),ring(5.84,3.95,2.95),
+      ring(6.13,4.04,3.0),ring(6.36,3.79,2.82)],bright,false);
+    rings(mesh,[ring(6.36,3.79,2.82),ring(7.30,3.12,2.21),
+      ring(8.09,2.07,1.46),ring(8.48,1.17,.81)],gold,false);
+    for(let i=0;i<10;i++){
+      const a=tau*i/10;
+      rod(mesh,point(6.30,3.78*Math.cos(a),2.80*Math.sin(a)),
+        point(7.87,2.31*Math.cos(a),1.63*Math.sin(a)),.10,.13,oldGold,5);
+    }
+    rings(mesh,[ring(8.27,1.49,1.13),ring(8.78,1.42,1.03)],oldGold);
+    const profile=[[1,0],[.69,.58],[.13,1],[-.13,1],[-.69,.58],[-1,0],
+      [-.69,-.58],[-.13,-1],[.13,-1],[.69,-.58]];
+    const rows=[[8.65,1.26,.40],[9.56,1.38,.43],[10.91,1.31,.40],
+      [23,1.14,.32],[29.6,.78,.25],[31.45,.035,.035]];
+    const metal=[0xc3cbd1,0x98a4ac,0x6b7983,0x98a4ae,0xd6dde1,
+      0xa2afb6,0x75848e,0x586973,0x81919a,0xc3cbd1];
+    const sections=rows.map(([l,w,h])=>profile.map(([u,v])=>mesh.vertex(point(l,w*u,h*v))));
+    for(let j=1;j<sections.length;j++) for(let i=0;i<profile.length;i++){
+      const n=(i+1)%profile.length, a=sections[j-1], b=sections[j];
+      mesh.face(a[i],a[n],b[n],metal[i]);mesh.face(a[i],b[n],b[i],metal[i]);
+    }
+    return mesh;
+  }
+
+  // Screenshot study. Dimensions are in common rig units; z=0 is the sole,
+  // z=52.6 the shoulder line and z=66 the crown. The original early-game
+  // build remains separately selectable.
+  function referenceHead() {
+    const head=joint("head",[0,0,55.4]), hair=joint("hair",head.pivot);
+    hair.poseName="head";
+    const flesh=0xf3cabb, roseSkin=0xdfab9a, platinum=0xe3d0a5;
+    // Radius in depth/width at anatomical landmarks. A superellipse gives
+    // the centre of the face a flatter frontal plane than an ellipsoid.
+    const shape=[
+      [57.05,.98,.51,.70],[57.28,.91,1.26,1.13],[57.68,.56,1.74,1.64],
+      [58.08,.34,2.06,1.98],[58.45,.23,2.18,2.19],[58.94,.12,2.35,2.4],
+      [59.44,.10,2.48,2.61],[59.95,.05,2.57,2.76],[60.46,.03,2.59,2.83],
+      [60.92,-.02,2.64,2.79],[61.36,-.05,2.72,2.78],[61.85,-.08,2.78,2.79],
+      [62.55,-.19,2.88,2.82],[63.29,-.30,2.92,2.80],[64.04,-.31,2.8,2.69],
+      [64.85,-.36,2.38,2.44],[65.40,-.38,1.96,2.03],[65.77,-.38,.97,1.16]
+    ];
+    function browAndCheek(y,z) {
+      const d=(v,r)=>Math.exp(-(v*v)/(r*r));
+      const ay=Math.abs(y);
+      return .22*d(ay-1.61,.82)*d(z-60.23,.64)      // cheek
+        -.17*d(ay-1.31,.71)*d(z-61.33,.34)         // eye socket
+        +.10*d(ay-1.35,.79)*d(z-61.9,.36)          // brow
+        +.17*d(ay,.93)*d(z-59.2,.74);               // mouth plane
+    }
+    function section(z) {
+      let i=1;
+      while (i<shape.length-1 && z>shape[i][0]) i++;
+      const a=shape[i-1],b=shape[i], f=Math.max(0,Math.min(1,(z-a[0])/(b[0]-a[0])));
+      return a.map((n,j)=>n+(b[j]-n)*f);
+    }
+    function frontAt(y,z) {
+      const [,cx,rx,ry]=section(z);
+      return cx+rx*Math.pow(Math.max(0,1-Math.pow(Math.abs(y)/ry,2.40)),1/2.40)+browAndCheek(y,z);
+    }
+    const cap=shape.map(([z,cx,rx,ry])=>Array.from({length:28},(_,i)=>{
+      const a=tau*i/28, x=Math.cos(a), y=ry*Math.sin(a);
+      return [x>=0?frontAt(y,z):cx+rx*x,y,z];
+    }));
+    rings(head,cap,flesh);
+    // The short hair sits directly on the crown. Give the enclosed scalp a
+    // hair base so fine gaps between locks keep the same tone from every angle.
+    for (const face of head.faces) {
+      const crownHeight=Math.min(...[face.a,face.b,face.c].map(i=>head.vertices[i][2]+head.pivot[2]));
+      if (crownHeight>=63.28) face.colour=0xe3d0a5;
+    }
+    function onFace(y,z,depth=0) {
+      // Open the lids vertically around the iris while retaining the eyebrow height.
+      if (Math.abs(y)>.4 && z>60.99 && z<61.61) z=61.32+(z-61.32)*1.48;
+      return [frontAt(y,z)+depth,y,z];
+    }
+    function feature(points, lift, colour) {
+      panel(head,points.map(([y,z])=>onFace(y,z,lift)),[1,0,0],colour);
+    }
+    function faceStrip(path,width,depth,colour) {
+      for (let i=1;i<path.length;i++) {
+        const a=path[i-1],b=path[i],wa=width*(a[2]??1),wb=width*(b[2]??1);
+        feature([[a[0],a[1]-wa],[b[0],b[1]-wb],[b[0],b[1]+wb],[a[0],a[1]+wa]],depth,colour);
+      }
+    }
+    function dot(y,z,ry,rz,depth,colour) {
+      const edge=Array.from({length:12},(_,i)=>onFace(y+ry*Math.cos(tau*i/12),z+rz*Math.sin(tau*i/12),depth));
+      const center=onFace(y,z,depth+.022);
+      for (let i=0;i<edge.length;i++) panel(head,[center,edge[i],edge[(i+1)%edge.length]],[1,0,0],colour);
+    }
+    // Segmented eye surface, lashes, slate-blue irises and tiny catchlights.
+    // Feature backing follows the curvature of the face so the profile works, too.
+    for (const k of [-1,1]) {
+      // Connect the sclera, iris and pupil edge-to-edge on the same domed
+      // surface. Separate overlapping curved decals can sink through the
+      // sclera when the head tilts or turns.
+      const segments=32, az=i=>tau*i/segments;
+      const outline=Array.from({length:segments},(_,i)=>{
+        const cs=Math.cos(az(i)),sn=Math.sin(az(i));
+        return [k*(1.31+.91*cs),61.31+.068*cs+sn*(sn>0?.26:.22)*(1-.42*cs*cs)];
+      });
+      const loop=(ry,rz,depth)=>Array.from({length:segments},(_,i)=>
+        onFace(k*(1.27+ry*Math.cos(az(i))),61.31+rz*Math.sin(az(i)),depth));
+      const ringsEye=[outline.map(([y,z])=>onFace(y,z,.29)),loop(.37,.216,.38),
+        loop(.31,.185,.40),loop(.155,.135,.435)];
+      for(let j=0;j<3;j++) for(let i=0;i<segments;i++){
+        const n=(i+1)%segments;
+        const color=j===0?0xe7e1dc:j===1?0x303549:Math.sin(az(i))>0?0x4d678a:0x709bbb;
+        panel(head,[ringsEye[j][i],ringsEye[j][n],ringsEye[j+1][n],ringsEye[j+1][i]],[1,0,0],color);
+      }
+      const pupil=onFace(k*1.27,61.31,.446);
+      for(let i=0;i<segments;i++)
+        panel(head,[pupil,ringsEye[3][i],ringsEye[3][(i+1)%segments]],[1,0,0],0x1c2130);
+      dot(k*1.27-.10,61.40,.063,.042,.48,0xfff8e8);
+      faceStrip(outline.slice(0,17).map(([y,z],i)=>[y,z,.32+.62*Math.sin(Math.PI*i/16)]),.057,.34,0x352936);
+      faceStrip(outline.slice(16).concat([outline[0]]).map(([y,z])=>[y,z,.65]),.029,.33,0x916875);
+      faceStrip([[k*.52,61.7,.12],[k*1.16,61.80,.6],[k*1.67,61.79,.72],[k*2.06,61.63,.14]],.05,.065,0xc29789);
+      faceStrip([[k*.54,61.91,.28],[k*.82,62.03,.75],[k*1.36,62.14,1],[k*1.69,62.14,.75],[k*1.98,62.06,.51],[k*2.21,61.94,.06]],.096,.073,0x99836c);
+      const sideEar=[[-.22,k*2.69,61.24],[-.40,k*2.94,61.49],[-.69,k*2.99,61.31],[-.71,k*2.97,60.39],[-.22,k*2.69,59.87]];
+      panel(head,sideEar,[0,k,0],roseSkin);
+    }
+    // Nose: well-defined dorsal ridge broadening gradually into the alae.
+    const noseHeights=[[61.84,.28,.025],[61.52,.27,.095],[61.15,.235,.24],[60.76,.225,.39],[60.46,.27,.57],[60.22,.37,.66],[60.08,.40,.50],[59.95,.27,.18]];
+    const nose=noseHeights.map(([z,w,r])=>[-1,-.54,0,.54,1].map(a=>onFace(a*w,z,.012+r*(1-a*a))));
+    for (let i=1;i<nose.length;i++) for (let j=0;j<4;j++) {
+      panel(head,[nose[i-1][j],nose[i][j],nose[i][j+1],nose[i-1][j+1]],[1,0,0],j===3?0xecc1b0:flesh);
+    }
+    for (const k of [-1,1]) {
+      feature([[k*.14,60.04],[k*.24,59.99],[k*.43,60.01],[k*.47,60.12],[k*.37,60.12]],.16,0xc49789);
+      feature([[k*.23,60.032],[k*.35,60.025],[k*.40,60.055],[k*.29,60.056]],.21,0x987367);
+    }
+    // Separate upper/lower vermilion with a gentle cupid's bow.
+    const lipY=[-.82,-.63,-.36,-.16,0,.16,.36,.63,.82];
+    const seam=[59.12,59.105,59.10,59.105,59.08,59.105,59.10,59.105,59.12];
+    const upper=[59.12,59.18,59.25,59.24,59.20,59.24,59.25,59.18,59.12];
+    const lower=[59.12,59.045,58.96,58.93,58.92,58.93,58.96,59.045,59.12];
+    for (let i=1;i<lipY.length;i++) {
+      const a=i-1,b=i;
+      feature([[lipY[a],seam[a]],[lipY[b],seam[b]],[lipY[b],upper[b]],[lipY[a],upper[a]]],.12,0xac606e);
+      feature([[lipY[a],lower[a]],[lipY[b],lower[b]],[lipY[b],seam[b]],[lipY[a],seam[a]]],.13,0xc57886);
+    }
+    faceStrip(lipY.map((y,i)=>[y,seam[i],1-Math.abs(y)/.84]),.021,.16,0x90676b);
+
+    // Platinum bob. Variable-length strips cover the scalp, narrow at the
+    // crown and descend to the nape. The tonality follows actual lock direction.
+    const shades=[0xe4d3ad,0xe7d8b7,0xdfcfaa,0xd4c29f,0xe9dabb,0xe4d2ac];
+    const ribCount=30;
+    const rows=[[0,.12],[.14,.61],[.32,.91],[.49,1.01],[.66,1.03],[.82,1.012],[1,.87]];
+    const scalp=rows.map(([h,r])=>Array.from({length:ribCount},(_,i)=>{
+      const a=tau*i/ribCount, co=Math.cos(a),si=Math.sin(a);
+      const hairline=59.8+2.72*co+.33*Math.cos(a*2)+.65*si+.20*Math.sin(a*7);
+      const bottom=co<.2?hairline-.7:hairline;
+      const twist=(1-h)*.29;
+      return hair.vertex([-.38+3.61*r*Math.cos(a+twist),.12+3.15*r*Math.sin(a+twist),66.4+(bottom-66.4)*h]);
+    }));
+    for (let j=1;j<scalp.length;j++) for (let i=0;i<ribCount;i++) {
+      const k=(i+1)%ribCount,upper=scalp[j-1],lower=scalp[j];
+      hair.face(lower[i],lower[k],upper[k],shades[i%shades.length]);hair.face(lower[i],upper[k],upper[i],shades[i%shades.length]);
+    }
+    const crown=hair.vertex([-.38,.12,66.43]);
+    for (let i=0;i<ribCount;i++) hair.face(crown,scalp[0][i],scalp[0][(i+1)%ribCount],platinum);
+    // Create an actual arched strand from sampled cubic control points. The
+    // convex ridge sweeps highlights across the fringe under a three-quarter light.
+    function lock(control,width,normal,colour,highlight) {
+      const strips=[],axis=unit(normal);
+      const point=t=>{
+        const s=1-t;return [0,1,2].map(a=>s*s*s*control[0][a]+3*s*s*t*control[1][a]+3*s*t*t*control[2][a]+t*t*t*control[3][a]);
+      };
+      for (let i=0;i<=7;i++) {
+        const t=i/7,p=point(t),tangent=unit(sub(point(Math.min(1,t+.02)),point(Math.max(0,t-.02))));
+        const side=unit(cross(tangent,axis)),w=width*Math.max(.035,Math.sin(Math.PI*(.125+.875*t))**.66);
+        strips.push([-1,-.31,.18,1].map((f,j)=>hair.vertex(add(p,add(mul(side,w*f),mul(axis,w*[0,.15,.18,0][j]))))));
+      }
+      for (let i=1;i<strips.length;i++) for (let j=0;j<3;j++) {
+        const a=strips[i-1],b=strips[i],v=hair.vertices;
+        const face=(i1,i2,i3,col)=>{
+          const n=cross(sub(v[i2],v[i1]),sub(v[i3],v[i1]));
+          if (n[0]*axis[0]+n[1]*axis[1]+n[2]*axis[2]<0) hair.face(i1,i3,i2,col);
+          else hair.face(i1,i2,i3,col);
+        };
+        const col=j===1?highlight:colour;
+        face(a[j],b[j],b[j+1],col);face(a[j],b[j+1],a[j+1],col);
+      }
+    }
+    // Continuously curved side-swept fringe, split into leaf-shaped sections.
+    const bangTips=[[-1.91,61.53],[-1.36,61.96],[-.81,62.18],[-.20,62.60],[.57,62.73],[1.37,62.45],[2.09,61.83]];
+    for (let i=0;i<bangTips.length;i++) {
+      const [y,z]=bangTips[i],a=i/(bangTips.length-1);
+      lock([[1.10,1.15+a*.52,65.70],[2.78,1.2+(y-1.1)*.33,65.06],[3.10,y+.4,63.32],[frontAt(y,z)+.19,y,z]],
+        .44,[1,0,.16],shades[(i+2)%6],0xf2e5c8);
+    }
+    for (const k of [-1,1]) {
+      for (let i=0;i<5;i++) {
+        const shift=i*.45, tip= i%2?.35:0;
+        lock([[1.5-shift,k*(2.0+i*.13),64.7-i*.12],[2.4-shift,k*(3.05+i*.06),63.1],
+          [1.7-shift,k*(3.12+i*.04),60.60-i*.39],[1.35-shift+tip,k*(2.44+i*.08),58.8-i*.42]],
+          .40,[.26,k,.04],shades[(i+1)%6],0xeaddba);
+      }
+    }
+    return [head,hair];
+  }
+  function referenceFiona() {
+    const flesh=0xf3cabb, metal=0xc8d2d5, steel=0x939fb1, rim=0xf0efeb;
+    const body=joint("body",[0,0,0]);
+    // The corset carries the visible torso contour; this underbody joins the
+    // exposed neckline and shoulder openings and supports arbitrary orbit views.
+    loft(body,[[29.8,-.15,0,3.65,5.48],[34.0,-.25,0,4.14,6.36],[37.5,-.1,0,3.13,5.25],
+      [41,0,0,3.07,4.72],[45.8,.05,0,3.38,5.55],[49.2,.06,0,3.51,6.63],
+      [51.4,.05,0,3.11,7.05],[52.8,-.07,0,2.85,6.55],[53.65,-.16,0,2.40,4.15],
+      [54.58,-.25,0,1.91,2.32],[56.02,-.09,0,1.7,1.74],[57.8,.25,-.13,1.63,1.53]],flesh,16);
+    const headParts=referenceHead();
+    // A subtle tilt at the base of the neck follows the portrait's eye line.
+    const tilt=.14, ct=Math.cos(tilt),st=Math.sin(tilt);
+    for (const part of headParts) {
+      const rotate=([x,y,z])=>[x,ct*y-st*z,st*y+ct*z];
+      // Enlarge around the jaw, retaining contact with the neck while matching
+      // the head-to-pauldron width of the official front portrait.
+      const sx=1.13, sy=part.name==="hair"?1.42:1.32, sz=1.16, jaw=1.7;
+      part.vertices=part.vertices.map(([x,y,z])=>rotate([x*sx,y*sy,(z-jaw)*sz+jaw-.38]));
+      for (const face of part.faces) face.normal=unit(rotate([face.normal[0]/sx,face.normal[1]/sy,face.normal[2]/sz]));
+    }
+    const parts=[body,...headParts,referenceOutfit()];
+    for (const side of [-1,1]) {
+      const y=side*3.57,leg=joint(side>0?"legR":"legL",[0,y,33.1]);
+      // Tights run continuously under the collar of each boot. The contour
+      // passes through calf, patella, quadriceps and hip rather than a cylinder.
+      loft(leg,[[2.2,-.40,y,1.42,1.24],[5.1,-.68,y,1.48,1.30],[8.2,-.91,y,2.04,1.69],
+        [10.8,-.97,y,2.57,2.10],[13.1,-.85,y,2.56,2.12],[16,-.22,y,2.04,1.72],
+        [18.15,.42,y,2.20,1.99],[19.2,.45,y,2.39,2.12],[22.9,.12,y,2.91,2.41],
+        [26.2,-.05,y,3.30,2.75],[29.6,-.2,y,3.58,2.91],[33.6,-.38,y,3.72,3.05]],0x523d45,14);
+      // The photograph ends at the thighs. Simple dark greaves complete the
+      // silhouette below the crop; two pointed tongues echo the visible cuff.
+      loft(leg,[[.2,1.31,y,3.35,1.81],[.66,1.42,y,3.50,1.87],[1.6,1.46,y,3.54,1.92],
+        [2.3,.89,y,2.97,1.84],[3.35,-.17,y,1.97,1.60],[5.3,-.50,y,1.65,1.48],
+        [9,-.86,y,2.32,1.93],[12.4,-.94,y,2.71,2.28],[15.0,-.46,y,2.33,2.01]],0x32353e,12);
+      for (const k of [-1,1]) spike(leg,[-.27,y+k*1.52,14.6],[.33,y+k*2.60,18.2],.86,0x383a45);
+      loft(leg,[[13.75,-.69,y,2.60,2.13],[14.16,-.66,y,2.59,2.12]],0x626673,12);
+      if (side<0) {
+        loft(leg,[[24.48,-.0,y,3.26,2.74],[25.62,-.0,y,3.38,2.82]],0x29252e,16);
+        loft(leg,[[24.52,-.0,y,3.28,2.76],[24.7,0,y,3.28,2.76]],0x51454d,16);
+        loft(leg,[[24,-.55,y-2.59,.93,.59],[24.35,-.55,y-2.72,1.2,.71],[26.1,-.55,y-2.68,1.15,.68]],0x37333d);
+      }
+      const ay=side*7.65, arm=joint(side>0?"weapon":"shield",[0,ay,52.6]);
+      const elbow=side>0?[-.75,12.0,42.15]:[-1.25,-11.21,42.18];
+      const grip=side>0?referenceGrips.sword:referenceGrips.shield;
+      const wrist=side>0?[4.30,6.24,38.15]:[2.92,-8.14,36.87];
+      // Curved arm lofts are swept perpendicular to the segment, retaining
+      // credible thickness when the elbow is bent across the abdomen.
+      function sleeve(start,end,shape,colour,sides=12) {
+        const axis=unit(sub(end,start)),u=unit(cross([0,0,1],axis)),v=cross(axis,u);
+        const sections=shape.map(([t,w,h])=>Array.from({length:sides},(_,i)=>{
+          const a=tau*i/sides;
+          return add(add(start,mul(sub(end,start),t)),add(mul(u,w*Math.cos(a)),mul(v,h*Math.sin(a))));
+        }));
+        rings(arm,sections,colour);
+      }
+      sleeve([0,ay,52.6],elbow,[[0,1.94,1.8],[.15,2.05,1.91],[.38,1.99,1.77],[.61,1.71,1.60],
+        [.83,1.40,1.36],[.97,1.22,1.30],[1.05,1.24,1.18]],flesh);
+      sleeve(elbow,wrist,[[0,1.35,1.36],[.18,1.57,1.42],[.36,1.62,1.51],[.66,1.23,1.17],[1.03,1.02,.93]],flesh);
+      // Steel couter, tapered vambrace and overlapping metacarpal plates.
+      sleeve(elbow,wrist,[[-.10,1.43,1.48],[-.04,1.83,1.70],[.10,1.94,1.74],[.24,1.62,1.48]],steel);
+      sleeve(elbow,wrist,[[.24,1.63,1.48],[.37,1.75,1.53],[.70,1.35,1.27],[.87,1.14,1.09]],metal);
+      for (const t of [.25,.74,.88]) {
+        const size=1.81-.71*t;
+        sleeve(elbow,wrist,[[t-.025,size+.10,size*.94],[t+.012,size+.12,size*.96],[t+.026,size+.05,size*.90]],t===.74?steel:rim,10);
+      }
+      sleeve(wrist,grip,[[-.15,1.08,1.0],[.28,1.15,.96],[.75,1.21,.85],[1.08,1.05,.74]],0x737f94,10);
+      for (let band=0;band<3;band++) {
+        const t=.11+band*.31;
+        sleeve(wrist,grip,[[t,1.18,.99],[t+.10,1.27,1.03],[t+.24,1.17,.95]],band%2?metal:steel,8);
+      }
+      // Closed fist around the sword grip; four tapered knuckles curl in a
+      // sequence of individual joints and the thumb crosses the index finger.
+      const spread=side>0?[0,0,1]:[0,0,1];
+      for (let finger=0;finger<4;finger++) {
+        const v=(finger-1.5)*.51, length=1.08-Math.abs(finger-1.3)*.09;
+        const knuckle=add(add(grip,[.25,.72*side,-.10]),mul(spread,v));
+        const bend=add(knuckle,[length,-.10*side,-.17]);
+        const end=add(bend,[.03,-.61*side,-.16]);
+        rod(arm,knuckle,bend,.34,.255,metal,7);rod(arm,bend,end,.26,.205,steel,7);
+      }
+      const thumb=add(grip,[-.25,-.29*side,.91]);
+      rod(arm,thumb,add(thumb,[.83,-.33*side,-.24]),.42,.33,metal,7);
+      rod(arm,add(thumb,[.83,-.33*side,-.24]),add(thumb,[1.05,-.07*side,-.69]),.33,.25,steel,7);
+
+      // One rounded chased pauldron and one sharply flared pauldron form the
+      // asymmetric shoulder silhouette in the reference. Their layered rims
+      // catch light both at ground level and from the gameplay camera overhead.
+      if (side>0) {
+        const p=[0,ay+.75,51.8],axis=unit([.75,.65,.32]),u=unit(cross([0,0,1],axis)),v=cross(axis,u);
+        const ring=(d,ry,rz)=>Array.from({length:18},(_,i)=>{
+          const a=tau*i/18;return add(add(p,mul(axis,d)),add(mul(u,ry*Math.cos(a)),mul(v,rz*Math.sin(a))));
+        });
+        rings(arm,[ring(-.1,2.84,4.62),ring(.42,3.28,4.93),ring(.76,3.24,4.85),ring(1.6,2.82,4.2),ring(2.08,2.14,3.05),ring(2.32,.98,1.52)],metal);
+        rings(arm,[ring(.43,3.32,4.96),ring(.64,3.33,4.97)],rim,false);
+        const onPlate=(x,z)=>add(add(p,mul(axis,2.37-.093*x*x-.046*z*z)),add(mul(u,x),mul(v,z)));
+        for(const sign of [-1,1]) {
+          const scroll=[[0,-2.9],[.94,-2.2],[1.30,-1.04],[1.1,-.15],[.60,.65],[.72,1.35],[1.20,2.0]];
+          for(let i=1;i<scroll.length;i++) rod(arm,onPlate(sign*scroll[i-1][0],scroll[i-1][1]),onPlate(sign*scroll[i][0],scroll[i][1]),.10,.10,0x976c60,5);
+        }
+        rod(arm,onPlate(0,-2.75),onPlate(0,-.7),.64,.83,0xd49b80,8);
+      } else {
+        const shell=(z,rad,w)=>Array.from({length:9},(_,i)=>{
+          const a=tau*i/9,k=Math.sin(a), far=Math.max(0,-k);
+          return [.02+rad*Math.cos(a),ay+w*k,z+far*1.72];
+        });
+        rings(arm,[shell(49.4,2.58,2.65),shell(50.52,3.45,3.75),shell(52.58,3.57,4.30),shell(53.6,3.21,3.85),shell(54.4,1.68,1.88)],metal);
+        rings(arm,[shell(52.13,3.69,4.37),shell(52.55,3.75,4.49)],0x566176,false);
+      }
+      parts.push(leg,arm);
+    }
+    parts.push(referenceShield(),referenceSword());
+    return parts;
+  }
+
+  const meshes={fiona:fiona(),chieftain:chieftain(),fionaReference:referenceFiona()};
+  const shadow={fiona:[12,5],fionaReference:[12,5],chieftain:[21,9]};
   const palette=new Map();
   function shaded(colour, light) {
     // Quantisation keeps the palette stable as the fighter turns.
@@ -942,7 +1488,7 @@ window.DuelAudio = (() => {
     ctx.restore();
   }
 
-  if (typeof module !== "undefined" && module.exports) module.exports = { meshes, colours };
+  if (typeof module !== "undefined" && module.exports) module.exports = { meshes, colours, referenceGrips };
   root.DuelModels={draw,meshes};
 })(typeof globalThis!=="undefined"?globalThis:this);
 
@@ -1040,7 +1586,7 @@ function updateMenu(){
  const info={title:['ASHEN TIDE KEEP','燼潮砦','帶劍盾入石庭，挑戰燼甲守衛。\n避開橫掃同重砸，以連斬接重擊反攻。','出戰'],paused:['DUEL PAUSED','暫停','決鬥已暫停。','繼續'],won:['DUEL WON','守衛已倒下','你守住咗石庭。用時 '+timeFmt(s.elapsed)+'。','再戰'],lost:['DUEL LOST','劍士倒下','留意地上嘅預警範圍，等守衛收招再反攻。','再戰']}[mode];
  if(!info)return;
  const decisive=selected==='decisive-battle';
- if(decisive&&mode==='title')info.splice(0,4,'PERILOUS RUINS  /  DECISIVE BATTLE','北方廢墟','決戰  ·  菲歐娜 對 赤怒酋長\n以傭兵長劍同木盾，迎戰酋長嘅旋風巨鎚。','進入決戰');
+ if(decisive&&mode==='title')info.splice(0,4,'PERILOUS RUINS  /  DECISIVE BATTLE','北方廢墟','決戰  ·  菲歐娜 對 赤怒酋長\n用長劍同盾牌迎戰酋長，留意佢起手揮鎚嘅方向。','進入決戰');
  if(decisive&&mode==='won'){info[1]='決戰告捷';info[2]='赤怒酋長已倒下。用時 '+timeFmt(s.elapsed)+'。'}
  if(decisive&&mode==='lost')info[2]='巨鎚落下前擋格，再以重擊反擊。';
  $('choose').textContent=decisive?'練習場':'返回決戰';$('choose').hidden=mode==='paused';
@@ -1093,7 +1639,7 @@ function draw(){
  let entities=p.y<b.y?[[p,false],[b,true]]:[[b,true],[p,false]];
  for(const [unit,boss] of entities){
   if(decisive){let preview=mode==='title',model=preview?{...unit,x:boss?720:530,angle:boss?2.65:-.28}:unit;
-   DuelModels.draw(g,boss?'chieftain':'fiona',model,{screenY:preview?(boss?333:374):Y(unit.y),time:clock,scale:preview?(boss?1.98:2.05):1.14,moving:!preview&&(boss?unit.action==='chase':movingPad)});
+   DuelModels.draw(g,boss?'chieftain':'fionaReference',model,{screenY:preview?(boss?333:374):Y(unit.y),time:clock,scale:preview?(boss?1.98:2.05):1.14,moving:!preview&&(boss?unit.action==='chase':movingPad)});
   }else entity(unit,boss,clock)
  }
  for(const fx of (s.effects||[])){let q=Number.isFinite(fx.t/fx.life)?Math.min(1,fx.t/fx.life):.5,x=fx.x,y=Y(fx.y);g.save();g.globalAlpha=Math.max(0,1-q);

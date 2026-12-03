@@ -1,13 +1,17 @@
-// Rebuild the six static, rigid-part GLB assets from the same bind meshes as the game.
+// Rebuild the static, rigid-part GLB assets from the same bind meshes as the game.
 // Run from any directory with: node /path/to/tools/export-models.cjs
 "use strict";
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { meshes, colours } = require("../models.js");
+const { meshes, colours, referenceGrips } = require("../models.js");
+const surface = require("../model-surface.js");
 
 const output = path.join(__dirname, "..", "assets", "models");
 const equipment = [
+  { source: "fionaReference", joint: "referenceOutfit", file: "reference-outfit", name: "Ivory and Silver Outfit", origin: [0, 0, 36] },
+  { source: "fionaReference", joint: "referenceSword", file: "reference-sword", name: "Reference Longsword", origin: referenceGrips.sword },
+  { source: "fionaReference", joint: "referenceShield", file: "eagle-shield", name: "Eagle Shield", origin: referenceGrips.shield },
   { source: "fiona", joint: "crimsonBlade", file: "crimson-blade-longsword", name: "Crimson Blade Longsword", origin: [7.5, 10.45, 28.1] },
   { source: "fiona", joint: "woodenShield", file: "wooden-shield", name: "Wooden Shield", origin: [6, -11.2, 29] },
   { source: "fiona", joint: "crimsonTunic", file: "crimson-blade-tunic", name: "Crimson Blade Tunic", origin: [0, 0, 29] },
@@ -54,7 +58,7 @@ const metres = v => axes(v).map(n => n * 0.03);
 const linearColour = v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
 const padded = n => Math.ceil(n / 4) * 4;
 
-function encode(name, parts, origin) {
+function encode(name, parts, origin, reference) {
   if (!parts.length) throw Error(`Missing source mesh for ${name}`);
   const gltf = {
     asset: { version: "2.0", generator: "Pocket Duel procedural mesh exporter" },
@@ -66,18 +70,20 @@ function encode(name, parts, origin) {
   const partNodes = new Map();
   let byteOffset = 0;
 
-  function material(hex, partName) {
-    if (materialIndex.has(hex)) return materialIndex.get(hex);
+  function material(hex, partName, jointName) {
+    const ref=reference ? surface.material(jointName, hex) : null;
+    const key=ref ? jointName + "/" + hex : hex;
+    if (materialIndex.has(key)) return materialIndex.get(key);
     const channels = [16, 8, 0].map(shift => linearColour((hex >> shift & 255) / 255));
     const metal = metals.has(hex);
     const index = gltf.materials.push({
-      name: colourNames.get(hex) || `${partName} pigment #${hex.toString(16).padStart(6, "0")}`,
+      name: ref?.name || colourNames.get(hex) || `${partName} pigment #${hex.toString(16).padStart(6, "0")}`,
       pbrMetallicRoughness: {
-        baseColorFactor: [...channels, 1], metallicFactor: metal ? 0.68 : 0,
-        roughnessFactor: metal ? 0.44 : 0.82
+        baseColorFactor: [...channels, 1], metallicFactor: ref?.metallic ?? (metal ? 0.68 : 0),
+        roughnessFactor: ref?.roughness ?? (metal ? 0.44 : 0.82)
       }
     }) - 1;
-    materialIndex.set(hex, index);
+    materialIndex.set(key, index);
     return index;
   }
 
@@ -103,18 +109,19 @@ function encode(name, parts, origin) {
   for (const part of parts) {
     if (partNodes.has(part.name)) throw Error(`Duplicate joint ${part.name}`);
     const groups = new Map();
+    const normalAt = surface.normalSampler(part, reference);
     for (const face of part.faces) {
       if (!groups.has(face.colour)) groups.set(face.colour, { positions: [], normals: [] });
       const group = groups.get(face.colour);
       for (const vertex of [face.a, face.c, face.b]) {
         group.positions.push(metres(part.vertices[vertex]));
-        group.normals.push(axes(face.normal));
+        group.normals.push(axes(normalAt(face, vertex)));
       }
     }
     const partName = jointNames[part.name] || part.name;
     const primitives = Array.from(groups, ([hex, group]) => ({
       attributes: { POSITION: vectorAccessor(group.positions, true), NORMAL: vectorAccessor(group.normals, false) },
-      material: material(hex, partName)
+      material: material(hex, partName, part.name)
     }));
     const mesh = gltf.meshes.push({ name: partName, primitives }) - 1;
     const index = gltf.nodes.push({ name: partName, mesh }) - 1;
@@ -143,12 +150,13 @@ function encode(name, parts, origin) {
 }
 
 const exportsToWrite = [
+  ["fiona-reference", "Fiona Reference", meshes.fionaReference, [0, 0, 0], true],
   ["fiona", "Fiona", meshes.fiona, [0, 0, 0]],
   ["gnoll-chieftain", "Gnoll Chieftain", meshes.chieftain, [0, 0, 0]],
   ...equipment.map(item => [item.file, item.name,
-    meshes[item.source].filter(part => part.name === item.joint), item.origin])
+    meshes[item.source].filter(part => part.name === item.joint), item.origin, item.source === "fionaReference"])
 ];
-const files = exportsToWrite.map(([file, name, parts, origin]) => [file, encode(name, parts, origin)]);
+const files = exportsToWrite.map(([file, name, parts, origin, reference]) => [file, encode(name, parts, origin, reference)]);
 fs.mkdirSync(output, { recursive: true });
 for (const [file, bytes] of files) {
   fs.writeFileSync(path.join(output, file + ".glb"), bytes);

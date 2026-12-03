@@ -110,7 +110,7 @@ function updateMenu(){
  const info={title:['ASHEN TIDE KEEP','燼潮砦','帶劍盾入石庭，挑戰燼甲守衛。\n避開橫掃同重砸，以連斬接重擊反攻。','出戰'],paused:['DUEL PAUSED','暫停','決鬥已暫停。','繼續'],won:['DUEL WON','守衛已倒下','你守住咗石庭。用時 '+timeFmt(s.elapsed)+'。','再戰'],lost:['DUEL LOST','劍士倒下','留意地上嘅預警範圍，等守衛收招再反攻。','再戰']}[mode];
  if(!info)return;
  const decisive=selected==='decisive-battle';
- if(decisive&&mode==='title')info.splice(0,4,'PERILOUS RUINS  /  DECISIVE BATTLE','北方廢墟','決戰  ·  菲歐娜 對 赤怒酋長\n以傭兵長劍同木盾，迎戰酋長嘅旋風巨鎚。','進入決戰');
+ if(decisive&&mode==='title')info.splice(0,4,'PERILOUS RUINS  /  DECISIVE BATTLE','北方廢墟','決戰  ·  菲歐娜 對 赤怒酋長\n用長劍同盾牌迎戰酋長，留意佢起手揮鎚嘅方向。','進入決戰');
  if(decisive&&mode==='won'){info[1]='決戰告捷';info[2]='赤怒酋長已倒下。用時 '+timeFmt(s.elapsed)+'。'}
  if(decisive&&mode==='lost')info[2]='巨鎚落下前擋格，再以重擊反擊。';
  $('choose').textContent=decisive?'練習場':'返回決戰';$('choose').hidden=mode==='paused';
@@ -163,7 +163,7 @@ function draw(){
  let entities=p.y<b.y?[[p,false],[b,true]]:[[b,true],[p,false]];
  for(const [unit,boss] of entities){
   if(decisive){let preview=mode==='title',model=preview?{...unit,x:boss?720:530,angle:boss?2.65:-.28}:unit;
-   DuelModels.draw(g,boss?'chieftain':'fiona',model,{screenY:preview?(boss?333:374):Y(unit.y),time:clock,scale:preview?(boss?1.98:2.05):1.14,moving:!preview&&(boss?unit.action==='chase':movingPad)});
+   DuelModels.draw(g,boss?'chieftain':'fionaReference',model,{screenY:preview?(boss?333:374):Y(unit.y),time:clock,scale:preview?(boss?1.98:2.05):1.14,moving:!preview&&(boss?unit.action==='chase':movingPad)});
   }else entity(unit,boss,clock)
  }
  for(const fx of (s.effects||[])){let q=Number.isFinite(fx.t/fx.life)?Math.min(1,fx.t/fx.life):.5,x=fx.x,y=Y(fx.y);g.save();g.globalAlpha=Math.max(0,1-q);
