@@ -2,6 +2,29 @@
 
 第一個可玩戰役係北方廢墟「決戰」嘅頭目戰。玩家操控菲歐娜，用傭兵長劍同木盾迎戰赤怒酋長。專案以 Retroid Pocket 6 嘅橫向畫面同實體手掣為目標。模型網格、裝備、角色動作、場景圖形同音效全部由程式生成。專案屬非官方研究試作。
 
+## v0.2 · 3D 模型
+
+![菲歐娜、赤怒酋長同四件裝備嘅多角度模型圖](docs/model-sheet.jpg)
+
+菲歐娜連裝備共 3,120 個三角面，赤怒酋長連鐵錘共 5,244 個。兩個角色同四件裝備都由遊戲用緊嘅幾何源碼生成。可以下載離線檢視器轉動同放大模型，或者將 GLB 拖入 Blender、Godot 或其他支援 glTF 2.0 嘅編輯器。[下載離線模型檢視器](https://github.com/aesopp08172/-apk/raw/refs/heads/main/downloads/Model-Viewer.html) · [下載模型包](https://github.com/aesopp08172/-apk/raw/refs/heads/main/downloads/Models.zip)
+
+| 角色 | 獨立裝備 |
+| --- | --- |
+| [菲歐娜](assets/models/fiona.glb) | [傭兵長劍](assets/models/crimson-blade-longsword.glb)、[木盾](assets/models/wooden-shield.glb)、[卡布蘭傭兵束腰服](assets/models/crimson-blade-tunic.glb) |
+| [赤怒酋長](assets/models/gnoll-chieftain.glb) | [酋長鐵錘](assets/models/chieftain-hammer.glb) |
+
+角色 GLB 係分件靜態模型。可喺編輯器獨立選取頭、四肢同裝備，擺姿勢或更換武器。遊戲內斬擊、盾反同揮槌由 JavaScript 即時計算；匯出檔暫未附蒙皮骨架或動畫片段。面形、色澤同身高比例按早期劍盾造型近似重建。菲歐娜喺官方版本亦曾更換面部模型。[官方面模改版說明](https://vindictus.nexon.net/news/96329/developer-s-note-renewal-to-fiona-s-appearance)
+
+用以下指令，從 [models.js](models.js) 重新生成 GLB，並核對裝備掛點、材質同網格。
+
+```sh
+node tools/export-models.cjs
+node tests/models.cjs
+python3 tools/standalone.py --source model-viewer.html downloads/Model-Viewer.html
+```
+
+## 戰鬥原型
+
 ![菲歐娜面對赤怒酋長迴旋巨槌嘅實際遊戲畫面](docs/decisive-battle.png)
 
 ## 安裝同操作

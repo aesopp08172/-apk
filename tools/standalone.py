@@ -19,10 +19,14 @@ def inline_script(match):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    output = parser.parse_args().output.resolve()
-    if output == ROOT / "index.html":
-        parser.error("Choose a different output file from the source index.html")
-    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    parser.add_argument("--source", default="index.html", help="Source HTML relative to project root")
+    args = parser.parse_args()
+    source = (ROOT / args.source).resolve()
+    source.relative_to(ROOT)
+    output = args.output.resolve()
+    if output == source:
+        parser.error("Choose a different output file from the HTML source")
+    html = source.read_text(encoding="utf-8")
     html, count = SCRIPT.subn(inline_script, html)
     if not count or re.search(r"<script[^>]+\bsrc\s*=", html, re.I):
         raise ValueError("Expected all script sources to be bundled")

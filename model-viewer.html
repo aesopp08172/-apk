@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>北方廢墟 ─ 模型檢視器</title>
+<style>
+:root {color-scheme:dark; font:15px/1.5 "Source Sans 3",system-ui,"Noto Sans CJK TC",sans-serif; color:#ece9e3; background:#13171a; --edge:#46504e; --brass:#d4b789;}
+* {box-sizing:border-box} body {margin:0;} button, select {font:inherit;color:inherit; background:#232b2e; border:1px solid var(--edge); border-radius:4px;} select {width:100%; padding:.55rem .6rem; font-weight:600;} button {min-width:40px; padding:.35rem .68rem; cursor:pointer;}
+button:hover,select:hover {border-color:var(--brass)} button:focus-visible,select:focus-visible,canvas:focus-visible {outline:2px solid #ead0a3;outline-offset:3px;}
+main {min-height:100vh; height:100svh;display:grid;grid-template-columns:minmax(11rem,23%) 1fr; border-top:3px solid var(--brass);}
+aside {z-index:1;display:flex;flex-direction:column;gap:1.7rem;padding:clamp(16px,3.3vw,54px);background:#1b2022;border-right:1px solid #364040;}
+h1 {font:600 clamp(19px,2vw,32px)/1.3 "Noto Serif CJK TC",serif;letter-spacing:.07em;margin:0;} h2 {font:600 clamp(24px,3.5vw,52px)/1.18 "Noto Serif CJK TC",serif;letter-spacing:.06em;margin:.2rem 0;}
+label {display:block;color:#cbc9bf;font-size:.78rem; margin-bottom:.35rem;} p {margin:0;} .help {font-size:.84rem;color:#adb7b8;line-height:1.7;} .help strong {display:block;color:#d9d6cc;font-size:.84rem;margin-bottom:.3rem;} .counts {border-top:1px solid #445052; margin-top:auto; padding-top:.6rem; color:#adbcbb; font-size:.83rem; font-variant-numeric:tabular-nums;}
+.stage {position:relative; isolation:isolate; overflow:hidden;min-width:0;min-height:0;background:radial-gradient(ellipse at 52% 48%,#394245 0%,#272f32 46%,#171b1d 86%);}
+canvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab;} canvas:active {cursor:grabbing;}
+.caption,.controls {position:absolute; z-index:1;}
+.caption {left:clamp(14px,3.4vw,50px);top:clamp(12px,3vw,36px);pointer-events:none;}
+.caption p {color:var(--brass);font-size:.78rem;letter-spacing:.1em;}
+.controls {bottom:clamp(10px,3vw,32px);right:clamp(10px,3vw,42px);display:flex;align-items:center;gap:5px;}
+output {min-width:48px;text-align:center;font-size:12px;color:#d5d4c9;font-variant-numeric:tabular-nums;}
+[aria-label="縮細"],[aria-label="放大"] {font-size:1.15rem;line-height:1.3;}
+@media(max-width:800px){aside{padding:15px;gap:1rem;}.help{font-size:.76rem;}.caption{top:12px;}}
+@media (max-aspect-ratio: 1/1) {main{grid-template-columns:1fr;grid-template-rows:auto 1fr;}aside{display:grid;grid-template-columns:1fr minmax(8rem,43%);gap:.5rem .75rem;border-right:0;border-bottom:1px solid #46504e;align-items:center;}aside h1{font-size:19px;}aside label,.help strong{display:none;}aside .counts{grid-column:2;grid-row:2;border:0;margin:0;padding:0;text-align:right;font-size:.67rem;}aside .help{line-height:1.4;font-size:.67rem;} .caption{top:16px;}}
+@media(max-height:390px) and (orientation:landscape){aside{padding:10px;gap:.5rem;}.caption h2{font-size:22px;}.controls{bottom:6px}.help{font-size:.71rem}}
+</style>
+</head>
+<body>
+<main>
+<aside>
+<h1>北方廢墟<br>模型檢視器</h1>
+<div><label for="subject">揀選模型</label><select id="subject" aria-label="揀選模型"></select></div>
+<p class="help"><strong>檢視操作</strong>拖動旋轉，雙指或滾輪縮放。鍵盤方向鍵可旋轉，Home 重設視角。</p>
+<p class="counts" id="counts"></p>
+</aside>
+<section class="stage" aria-labelledby="name">
+<div class="caption"><p id="family"></p><h2 id="name"></h2></div>
+<canvas tabindex="0" aria-label="旋轉模型，方向鍵控制角度，加減鍵縮放"></canvas>
+<div class="controls">
+<button type="button" id="minus" aria-label="縮細">−</button><output id="level" aria-label="縮放比例">100%</output><button type="button" id="plus" aria-label="放大">＋</button><button type="button" id="reset">重設</button>
+</div>
+</section></main>
+<script src="models.js"></script>
+<script src="model-viewer.js"></script>
+</body></html>
