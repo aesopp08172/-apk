@@ -6,7 +6,7 @@
 
 ## 安裝同操作
 
-喺 GitHub Releases 下載 Pocket-Duel.apk，放入 Android 掌機安裝，橫向開啟 Pocket Duel。電腦可下載同一版本嘅 Pocket-Duel.html，用瀏覽器開檔，即可離線遊玩。戰績儲喺本機。 [下載版本](https://github.com/aesopp08172/-apk/releases)
+喺 GitHub Releases 下載 Pocket-Duel.apk，放入 Android 掌機安裝，橫向開啟 Pocket Duel。電腦可下載同一版本嘅 Pocket-Duel.html，用瀏覽器開檔，即可離線遊玩。戰績儲喺本機。 [下載 APK](https://github.com/aesopp08172/-apk/raw/refs/heads/main/downloads/Pocket-Duel.apk) · [下載離線 HTML](https://github.com/aesopp08172/-apk/raw/refs/heads/main/downloads/Pocket-Duel.html)
 
 | 動作 | 掌機掣位 | 鍵盤 |
 | --- | --- | --- |
