@@ -1,0 +1,344 @@
+{
+  "schema": 1,
+  "digest": "sha256",
+  "sources": {
+    "character": {
+      "workshop_id": "268873519",
+      "title": "Vindictus Ragdolls Pack VI",
+      "workshop_url": "https://steamcommunity.com/sharedfiles/filedetails/?id=268873519",
+      "workshop_updated_utc": "2016-11-01T07:24:44+00:00",
+      "original_lzma_sha256": "ab91738c8d383014112e88768a23be03373edc9d03427ad39a4597d6629e75ab",
+      "files": {
+        "materials/models/armor/shiningwill/pc_female_shiningwill_foot1.vmt": {
+          "size": 434,
+          "sha256": "67d1d4630f62e9c2e76e2f47073916ef477d4b621dc1bf6c034fceb9468b2421"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_foot1.vtf": {
+          "size": 87616,
+          "sha256": "da934a9da334689705f8d6c3f361883e2ea568665e0204aac8d579660f5f6831"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_foot1_normal.vtf": {
+          "size": 349760,
+          "sha256": "dc01395f2a5631460091bc3acd9f01ccff10f90e6b4cb37f3dbb9792484b2677"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_foot2.vmt": {
+          "size": 523,
+          "sha256": "9564f0408d94e48111ef72afaf293f6b34bf8f7ae52056fe15c67905fd339d9e"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_foot2.vtf": {
+          "size": 43872,
+          "sha256": "d8fad1b6b1825aba30d4cfb9638ca4ded399cd31efd9b902dd8c21930b5aaac4"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_foot2_normal.vtf": {
+          "size": 43872,
+          "sha256": "84326710be5249d51feb195c9dba3a52dd4bf540278193ee0bd880b127ad1720"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_hand1.vmt": {
+          "size": 429,
+          "sha256": "d45e41ab5533fba7a5c01ef50273f1ee4884695a0a9aabf917390e9b18f031c3"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_hand1.vtf": {
+          "size": 174944,
+          "sha256": "a6296227f341fc7f435c833549b5f4b18475a90be18b560529fc819bcc9ae053"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_hand1_normal.vtf": {
+          "size": 174944,
+          "sha256": "11e67d5f9ff8893aaacfe141162c1622871bfba3070f8c41c7958c9599eae47f"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_hand2.vmt": {
+          "size": 523,
+          "sha256": "8b52be28dd1f036b9d06e4b5818a0e57ca0c0f9fbf45bd863f36320d49656fc6"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_hand2.vtf": {
+          "size": 43872,
+          "sha256": "d4e9ff7bd3922f9f4dc03615670278a1bc62a3c8917a9772a25df97e64251b48"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_hand2_normal.vtf": {
+          "size": 43872,
+          "sha256": "75d9ffe3a7a736441633af96b2a2c8591be1dcabb9f73a3f9a532811ca51117a"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_head1.vmt": {
+          "size": 432,
+          "sha256": "4c60c3fd4efeb0238ae216beb3abe6f2f637c5cb737d645d0e17adc013e4a897"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_head1.vtf": {
+          "size": 87616,
+          "sha256": "93836192512716aea1c151b821002aa9965a7a0d7e263dc9dbe28e561d6d0019"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_head1_normal.vtf": {
+          "size": 87616,
+          "sha256": "3274c06803418efae76989059246ce657587b98f0d23516383202d61df38b8dd"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_lower.vmt": {
+          "size": 523,
+          "sha256": "319e28bd2d6977d13d8a8246c7a7f999e30bfbe72caecd8ad92d64fe78aaac78"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_lower.vtf": {
+          "size": 349760,
+          "sha256": "09462c265dd5d2d8d53c4072fa328433ce647a26449f38153092485de4211c39"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_lower2.vmt": {
+          "size": 523,
+          "sha256": "e22a698e673f393f20f3e3980d4b5937daa7fed3bfb8e46b06e57df325fe46b3"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_lower_normal.vtf": {
+          "size": 349760,
+          "sha256": "a7f123d13d82c3400e9079598257e141807df4d3b4940eba926250049123f83a"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_upper1.vmt": {
+          "size": 434,
+          "sha256": "8a98457cde453782e916abdb871e8fe82c1ef04cb3f7aaf6a2b813ad0ebd223d"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_upper1.vtf": {
+          "size": 349760,
+          "sha256": "f47f9f17b92b1e777d0d22c7c17dffe1d1e0d6e2f36553ffc34c70276426f601"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_upper1_normal.vtf": {
+          "size": 349760,
+          "sha256": "4fb79098978acb6e31782ac7a1f1c5168ebd50140f8b0be8e2d018d486d8bd98"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_upper2.vmt": {
+          "size": 878,
+          "sha256": "979fdac692b0621f3085aad8b55065d873f1f94a100fc39139a23d3f1ff9cd19"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_upper2.vtf": {
+          "size": 349760,
+          "sha256": "9e7ef4be9d71b57a3015726db9a0ed821f82615a3999e4596c90f24fec30ef54"
+        },
+        "materials/models/armor/shiningwill/pc_female_shiningwill_upper2_normal.vtf": {
+          "size": 349760,
+          "sha256": "e0b5fd24a59b43b51e2152acff99d29e5f217822bcc7620c7ee89f65b775986d"
+        },
+        "materials/models/player/evy/pc_evy_hair_hair01.vmt": {
+          "size": 181,
+          "sha256": "b31d501f05082bded6e208223c37fde1854af923fdb329844ca6ed59d794ed59"
+        },
+        "materials/models/player/evy/pc_evy_hair_hair01.vtf": {
+          "size": 174944,
+          "sha256": "e84e93cd7e359800473f295b0ad72046164713c1d57aa953af1754ba405ed1e1"
+        },
+        "materials/models/player/evy/pc_evy_hair_hair01_mask.vtf": {
+          "size": 174944,
+          "sha256": "f651290b78d7a2214b76a6c86f7b8afdb1fff93b0b65f9992b5d9e0a27dcb763"
+        },
+        "materials/models/player/evy/pc_evy_hair_hair01_normal.vtf": {
+          "size": 174944,
+          "sha256": "c24da0373de7fdbb903d3dbecffaa1cedbd5138f85df710dc93a821eeafa910f"
+        },
+        "materials/models/player/fiona/fiona_eyeball_l01.vmt": {
+          "size": 155,
+          "sha256": "e341c6702703616e7c63877e32cc3dd4100976f12f8bceb0d3b3da0c068361b7"
+        },
+        "materials/models/player/fiona/fiona_eyeball_l01.vtf": {
+          "size": 2936,
+          "sha256": "b9de4bae0ba0a694b5e28cdb5960e7bccfa98aed123f31b47eab3a3a1a7d26b3"
+        },
+        "materials/models/player/fiona/fiona_eyeball_r01.vmt": {
+          "size": 155,
+          "sha256": "39d39c0a8eb58cef2db3cabd30600f4118dc62f96014e6da4646ea277996c53f"
+        },
+        "materials/models/player/fiona/fiona_eyeball_r01.vtf": {
+          "size": 2936,
+          "sha256": "ce03d5d831084dfec553b66b8e2355a5c45d55b2431649830052fd4dedda9b72"
+        },
+        "materials/models/player/fiona/fiona_eyelash01.vmt": {
+          "size": 150,
+          "sha256": "ed1771bf9e2c49907264bc4b67de470c6523f03bdadefdb820024beaf1e3b6d2"
+        },
+        "materials/models/player/fiona/fiona_eyelash01.vtf": {
+          "size": 22080,
+          "sha256": "87951c34cb1ef99b36e56b2c3149b390a065dbc79e104287a39b7eb24a4c089d"
+        },
+        "materials/models/player/fiona/fiona_pupil_l01.vmt": {
+          "size": 89,
+          "sha256": "9342203311fa5cedb0085ae28fb8302217231925c40a1678734af3f4d0bb8870"
+        },
+        "materials/models/player/fiona/fiona_pupil_l01.vtf": {
+          "size": 5696,
+          "sha256": "0e2da14ae26bdd3ec3e3b4df7c97ab57128f551c8c172ddb9f854dd70cf4a973"
+        },
+        "materials/models/player/fiona/fiona_pupil_r01.vmt": {
+          "size": 89,
+          "sha256": "d8f13d921c0a7e950b38e3f26c99a57ad039aa6e179570b055b454585064a104"
+        },
+        "materials/models/player/fiona/fiona_pupil_r01.vtf": {
+          "size": 5696,
+          "sha256": "8bc678ae59ad85707ed7d8cd3aaf11e5cf6c8c27649df4b3a4ef953317d3016c"
+        },
+        "materials/models/player/fiona/fiona_skin_body01.vmt": {
+          "size": 454,
+          "sha256": "a8482999fa4db47cc73c9e0d1b56c119cf838688f9f7f428f129417e3c18dd49"
+        },
+        "materials/models/player/fiona/fiona_skin_body01.vtf": {
+          "size": 1398336,
+          "sha256": "da1018c5567e69d32d399cdb9a933a2d908de2c92d846a853daabd121133a72e"
+        },
+        "materials/models/player/fiona/fiona_skin_body01_normal.vtf": {
+          "size": 1398308,
+          "sha256": "be012af774418d10c3719eb5aa6592d7dfbe920efbb563337c525a248c43a87c"
+        },
+        "materials/models/player/fiona/fiona_skin_face01.vmt": {
+          "size": 442,
+          "sha256": "e646aee4f69b07cb95884172dca5df4cb2489b30034e5b3b033f2efa74bcbb05"
+        },
+        "materials/models/player/fiona/fiona_skin_face01.vtf": {
+          "size": 174944,
+          "sha256": "b615acecd03fda01a4932fea9477e3b1fc1faf93222d6f4b8aa7b74613879218"
+        },
+        "materials/models/player/fiona/fiona_skin_face01_normal.vtf": {
+          "size": 699180,
+          "sha256": "1f8d8b16481704396b0aac3c91515b0f336f14c9a7d61f34e03632b49d4648a7"
+        },
+        "materials/models/player/fiona/fiona_teeth.vmt": {
+          "size": 176,
+          "sha256": "23ccc5cb2db9ba7f1217d4ce8a33fa7cce290c13643b2879323f31957015600a"
+        },
+        "materials/models/player/fiona/fiona_teeth.vtf": {
+          "size": 174892,
+          "sha256": "1568823a3862dd9cf03bfa585281a11b6965aea4a8ceb956aa15fe93fe9bdc61"
+        },
+        "materials/models/player/fiona/pc_fiona_hair_shaggy_short.vmt": {
+          "size": 491,
+          "sha256": "66a71d910ea6538d645ede19c5282e3b37ad9e67da4dc9b386e417a4619eb11f"
+        },
+        "materials/models/player/fiona/pc_fiona_hair_shaggy_short.vtf": {
+          "size": 174944,
+          "sha256": "a672db917a13f757754d7417164269ecb540512983a217b2253ab1483438d81d"
+        },
+        "materials/models/player/fiona/pc_fiona_inner_glasgavelen.vmt": {
+          "size": 474,
+          "sha256": "7ff64c8a0b3121600f35c258810ade8bb8d82d5b7b1725c8cf59748c6136ae0c"
+        },
+        "materials/models/player/fiona/pc_fiona_inner_glasgavelen.vtf": {
+          "size": 174944,
+          "sha256": "375edf0110e871c001ba752a4b80c441d4c317ba14db4f3038b571b0f62045a3"
+        },
+        "materials/models/player/fiona/pc_fiona_inner_glasgavelen_normal.vtf": {
+          "size": 174944,
+          "sha256": "1271e148ec4d06381c373223b62240cfb7357db62551210d529891e9aed97310"
+        },
+        "materials/models/player/fiona/pc_fiona_inner_glasgavelen_trans.vmt": {
+          "size": 483,
+          "sha256": "df0d1342db3f940b65f435a649d7798e9d23f1a937ae00bdf0fa9b6da00a133e"
+        },
+        "materials/models/player/fiona/pc_fiona_inner_glasgavelen_trans.vtf": {
+          "size": 174944,
+          "sha256": "31d5142ab12ccfe5ca6e47c0a1b04ab21c1e0eaa135719bbdcba83c09d356fec"
+        },
+        "materials/models/player/fiona/pc_fiona_inner_glasgavelen_trans_normal.vtf": {
+          "size": 174944,
+          "sha256": "c1516396b99385a08a34b51ba6042f29729969deae47f676ff6c56507f5b7768"
+        },
+        "models/vindictus/fiona_shiningwill.dx80.vtx": {
+          "size": 197457,
+          "sha256": "2237873d604c96b3870bc95e629fadae3f128d5dbf95dc78496acb02ac084657"
+        },
+        "models/vindictus/fiona_shiningwill.dx90.vtx": {
+          "size": 195887,
+          "sha256": "d107bd846b951bde3d978689832b5c2cf313e12b7b9a3698cdded2e88d9799e5"
+        },
+        "models/vindictus/fiona_shiningwill.mdl": {
+          "size": 344280,
+          "sha256": "24739e5e3f0e08945761676fc16188a6ddb6003b3ed36494003ca0be21c270c7"
+        },
+        "models/vindictus/fiona_shiningwill.phy": {
+          "size": 20918,
+          "sha256": "892eb2bf3c72d1e7e4515b0b08d763e7943917be1b21f7bc3003732182b688bf"
+        },
+        "models/vindictus/fiona_shiningwill.vvd": {
+          "size": 723968,
+          "sha256": "b912c41a5e42e485490a909c62b189825ee52b381705ceda19f902039aa2cc52"
+        }
+      }
+    },
+    "weapons": {
+      "workshop_id": "446241122",
+      "title": "Vindictus Weapon Doll pack 2",
+      "workshop_url": "https://steamcommunity.com/sharedfiles/filedetails/?id=446241122",
+      "workshop_updated_utc": "2015-05-20T23:21:02+00:00",
+      "original_lzma_sha256": "a749fcf4d452cb7914ec2bc5dcfd46c84e72218dedf331f359a45eeeb0e0e1bb",
+      "files": {
+        "materials/models/player/weapon/longsword/longsword_saver.vmt": {
+          "size": 414,
+          "sha256": "f467dadd417b59fec3cf7ed4ed4899e54bdd1cd4109c581a8b374cd5e55d3589"
+        },
+        "materials/models/player/weapon/longsword/longsword_saver.vtf": {
+          "size": 43872,
+          "sha256": "6f53f63378509bc2a38b2e787716d45ed45ed2730f5c8570f759f26001287377"
+        },
+        "materials/models/player/weapon/longsword/longsword_saver_lod.vmt": {
+          "size": 406,
+          "sha256": "a80b950794680f40dbd5eaaa6c0b93dbb55eec397725b081958a70bb4d2a1f84"
+        },
+        "materials/models/player/weapon/longsword/longsword_saver_normal.vtf": {
+          "size": 174908,
+          "sha256": "4a68b06f1a03bc2310a99658129cfabcc3b9989c852507de5587e9530b5a0005"
+        },
+        "materials/models/player/weapon/shield/shield_eagleheart.vmt": {
+          "size": 420,
+          "sha256": "491481fbf7d0b892d390369606d96a2e108e1240923809ab8a82fedd79bc2df9"
+        },
+        "materials/models/player/weapon/shield/shield_eagleheart.vtf": {
+          "size": 174944,
+          "sha256": "8ebb8ba1caacf9dcb637a68eb908db417b273561d3ccc9642a908ba975ede39f"
+        },
+        "materials/models/player/weapon/shield/shield_eagleheart_broken.vmt": {
+          "size": 427,
+          "sha256": "a6020f409aeb023c9125e8642a1ff0b81165fcc607e71d9e24071520012a46e5"
+        },
+        "materials/models/player/weapon/shield/shield_eagleheart_broken_normal.vtf": {
+          "size": 174944,
+          "sha256": "02a43ffdb022ce98a71a047f42817a3670119db17ba0f02dbdbf407a5e07494f"
+        },
+        "materials/models/player/weapon/shield/shield_eagleheart_lod.vmt": {
+          "size": 430,
+          "sha256": "a78064b03bc89a07e2c13bc8d92b2311a0527b58131a7943668e5dcb74aa8884"
+        },
+        "materials/models/player/weapon/shield/shield_eagleheart_normal.vtf": {
+          "size": 174944,
+          "sha256": "cca1bfc33503a919ebcedefeec1e4c511269318e5124286cb0440278e11c0850"
+        },
+        "models/player/weapon/longsword/longsword_saver.dx80.vtx": {
+          "size": 6402,
+          "sha256": "4ccd66c37f6420aa124257c02995b2ed70c06be99367caeacc48953f90f4ad62"
+        },
+        "models/player/weapon/longsword/longsword_saver.dx90.vtx": {
+          "size": 6402,
+          "sha256": "2724bf02f002a849eb62123502c3b565344104c25c5797957e9e28bf172a26c3"
+        },
+        "models/player/weapon/longsword/longsword_saver.mdl": {
+          "size": 2856,
+          "sha256": "0f932030bb5dee692ede192023a1da363de3c9303c63d1a77979fb4d8dc45bab"
+        },
+        "models/player/weapon/longsword/longsword_saver.sw.vtx": {
+          "size": 6394,
+          "sha256": "85450e3ec8cad6a85efd656f35cc607637bac30b0aed0aa0cbe13aa5bbfb7d3d"
+        },
+        "models/player/weapon/longsword/longsword_saver.vvd": {
+          "size": 22784,
+          "sha256": "0d55bcf3e4f4a4f98d4f13218734a74676223b55beca41d165499656716a0d6d"
+        },
+        "models/player/weapon/shield/shield_eagleheart.dx80.vtx": {
+          "size": 6527,
+          "sha256": "4aab8a90c42bc3f20403a57a9dd30513c93b2b4d92b0b85a828ce7a02c19f7b0"
+        },
+        "models/player/weapon/shield/shield_eagleheart.dx90.vtx": {
+          "size": 6527,
+          "sha256": "e8062419a85f44d5621954c86990b35b339b4bdc24815106758624bd3146d5c0"
+        },
+        "models/player/weapon/shield/shield_eagleheart.mdl": {
+          "size": 2880,
+          "sha256": "740f0ed2a44b0ec70f53845bd701959b81c2b875c3d239a58169b2ebdbbeb3cf"
+        },
+        "models/player/weapon/shield/shield_eagleheart.sw.vtx": {
+          "size": 6511,
+          "sha256": "cc68941ef522886fc084c9a77639c6689af835b633aa9bccebc6a901bf736ba2"
+        },
+        "models/player/weapon/shield/shield_eagleheart.vvd": {
+          "size": 25280,
+          "sha256": "53c1f277411eb8049797d011ac11eef2b644b203f93ae974018e66de539d89ea"
+        }
+      }
+    }
+  }
+}

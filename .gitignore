@@ -3,3 +3,4 @@ dist/
 *.keystore
 *.jks
 __pycache__/
+node_modules/
